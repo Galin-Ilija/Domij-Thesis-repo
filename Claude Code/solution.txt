@@ -1,0 +1,474 @@
+TRAIN SYSTEM PETRI NET - SOLUTION
+
+=======================================================================
+1. PETRI NET MODEL
+=======================================================================
+
+PLACES (8 total):
+
+Track Availability Places (4):
+- Track1 - Track 1 is available (1 token = available, 0 = occupied)
+- Track2 - Track 2 is available
+- Track3 - Track 3 is available
+- Track4 - Track 4 is available
+
+Train Position Places (4):
+- Train_at_1 - Number of trains at Track 1
+- Train_at_2 - Number of trains at Track 2
+- Train_at_3 - Number of trains at Track 3
+- Train_at_4 - Number of trains at Track 4
+
+TRANSITIONS (4 total):
+
+- Move_1_to_2: Train moves from Track 1 to Track 2
+  * Input: Train_at_1 (1), Track2 (1)
+  * Output: Train_at_2 (1), Track1 (1)
+
+- Move_2_to_3: Train moves from Track 2 to Track 3
+  * Input: Train_at_2 (1), Track3 (1)
+  * Output: Train_at_3 (1), Track2 (1)
+
+- Move_3_to_4: Train moves from Track 3 to Track 4
+  * Input: Train_at_3 (1), Track4 (1)
+  * Output: Train_at_4 (1), Track3 (1)
+
+- Move_4_to_1: Train moves from Track 4 to Track 1
+  * Input: Train_at_4 (1), Track1 (1)
+  * Output: Train_at_1 (1), Track4 (1)
+
+ARC WEIGHTS:
+All arcs have weight = 1
+
+GRAPHICAL REPRESENTATION (ASCII art):
+
+Track availability:  Train positions:
+
+    ┌────────┐          ┌────────┐
+    │ Track1 │          │Train_at│
+    │   p₁   │          │  1(p₅) │
+    └───┬──▲─┘          └───▲──┬─┘
+        │  │                │  │
+        │  └────────────────┘  │
+        │        t₄            │
+        │   (Move_4_to_1)      │
+        │                      │
+    ┌───▼──┬─┐          ┌───┬──▼─┐
+    │ Track4│          │Train_at│
+    │   p₄  │          │  4(p₈) │
+    └───┬──▲┘          └───▲──┬─┘
+        │  │               │  │
+        │  └───────────────┘  │
+        │       t₃            │
+        │  (Move_3_to_4)      │
+        │                     │
+    ┌───▼──┬┐          ┌───┬──▼─┐
+    │ Track3│          │Train_at│
+    │   p₃  │          │  3(p₇) │
+    └───┬──▲┘          └───▲──┬─┘
+        │  │               │  │
+        │  └───────────────┘  │
+        │       t₂            │
+        │  (Move_2_to_3)      │
+        │                     │
+    ┌───▼──┬┐          ┌───┬──▼─┐
+    │ Track2│          │Train_at│
+    │   p₂  │          │  2(p₆) │
+    └───┬──▲┘          └───▲──┬─┘
+        │  │               │  │
+        │  └───────────────┘  │
+        │       t₁            │
+        │  (Move_1_to_2)      │
+        │                     │
+        └──────────────────────┘
+
+Legend:
+  pᵢ = place i
+  tᵢ = transition i
+  ──▶ = arc (directed edge)
+  Each transition has 2 inputs and 2 outputs (4 arcs total)
+
+=======================================================================
+1B. FORMAL MATHEMATICAL MODEL
+=======================================================================
+
+PETRI NET FORMAL DEFINITION:
+
+The train system is modeled as a Petri Net N = (P, T, F, W, M₀) where:
+
+P = {p₁, p₂, p₃, p₄, p₅, p₆, p₇, p₈}  (Set of 8 places)
+T = {t₁, t₂, t₃, t₄}                    (Set of 4 transitions)
+F ⊆ (P × T) ∪ (T × P)                   (Flow relation - arcs)
+W: F → ℕ₊                                (Weight function)
+M₀: P → ℕ                                (Initial marking)
+
+PLACE SET P (indexed notation):
+  p₁ = Track1              (track 1 availability)
+  p₂ = Track2              (track 2 availability)
+  p₃ = Track3              (track 3 availability)
+  p₄ = Track4              (track 4 availability)
+  p₅ = Train_at_1          (trains at track 1)
+  p₆ = Train_at_2          (trains at track 2)
+  p₇ = Train_at_3          (trains at track 3)
+  p₈ = Train_at_4          (trains at track 4)
+
+TRANSITION SET T:
+  t₁ = Move_1_to_2         (train moves from track 1 to 2)
+  t₂ = Move_2_to_3         (train moves from track 2 to 3)
+  t₃ = Move_3_to_4         (train moves from track 3 to 4)
+  t₄ = Move_4_to_1         (train moves from track 4 to 1)
+
+FLOW RELATION F (arcs):
+  Input arcs (P → T):
+    (p₅, t₁)  - Train_at_1 → Move_1_to_2
+    (p₂, t₁)  - Track2 → Move_1_to_2
+    (p₆, t₂)  - Train_at_2 → Move_2_to_3
+    (p₃, t₂)  - Track3 → Move_2_to_3
+    (p₇, t₃)  - Train_at_3 → Move_3_to_4
+    (p₄, t₃)  - Track4 → Move_3_to_4
+    (p₈, t₄)  - Train_at_4 → Move_4_to_1
+    (p₁, t₄)  - Track1 → Move_4_to_1
+
+  Output arcs (T → P):
+    (t₁, p₆)  - Move_1_to_2 → Train_at_2
+    (t₁, p₁)  - Move_1_to_2 → Track1
+    (t₂, p₇)  - Move_2_to_3 → Train_at_3
+    (t₂, p₂)  - Move_2_to_3 → Track2
+    (t₃, p₈)  - Move_3_to_4 → Train_at_4
+    (t₃, p₃)  - Move_3_to_4 → Track3
+    (t₄, p₅)  - Move_4_to_1 → Train_at_1
+    (t₄, p₄)  - Move_4_to_1 → Track4
+
+WEIGHT FUNCTION W:
+  W(f) = 1 for all f ∈ F  (all arc weights are 1)
+
+INITIAL MARKING M₀ (Option A - both trains at track 1):
+  M₀ = [0, 1, 1, 1, 2, 0, 0, 0]ᵀ
+
+  Expanded notation:
+  M₀(p₁) = M₀(Track1) = 0              (track 1 occupied)
+  M₀(p₂) = M₀(Track2) = 1              (track 2 available)
+  M₀(p₃) = M₀(Track3) = 1              (track 3 available)
+  M₀(p₄) = M₀(Track4) = 1              (track 4 available)
+  M₀(p₅) = M₀(Train_at_1) = 2          (both trains here)
+  M₀(p₆) = M₀(Train_at_2) = 0          (no trains)
+  M₀(p₇) = M₀(Train_at_3) = 0          (no trains)
+  M₀(p₈) = M₀(Train_at_4) = 0          (no trains)
+
+INITIAL MARKING M₀' (Option B - trains distributed):
+  M₀' = [0, 1, 0, 1, 1, 0, 1, 0]ᵀ
+
+  Expanded notation:
+  M₀'(p₁) = 0, M₀'(p₂) = 1, M₀'(p₃) = 0, M₀'(p₄) = 1
+  M₀'(p₅) = 1, M₀'(p₆) = 0, M₀'(p₇) = 1, M₀'(p₈) = 0
+
+INCIDENCE MATRIX C:
+The incidence matrix C is an 8×4 matrix where C[i,j] = W(tⱼ,pᵢ) - W(pᵢ,tⱼ)
+
+        t₁   t₂   t₃   t₄
+    p₁ [ 1   0   0  -1]   Track1
+    p₂ [-1   1   0   0]   Track2
+    p₃ [ 0  -1   1   0]   Track3
+    p₄ [ 0   0  -1   1]   Track4
+    p₅ [-1   0   0   1]   Train_at_1
+    p₆ [ 1  -1   0   0]   Train_at_2
+    p₇ [ 0   1  -1   0]   Train_at_3
+    p₈ [ 0   0   1  -1]   Train_at_4
+
+Matrix explanation:
+- Positive entry C[i,j] = +1: transition tⱼ produces token in place pᵢ
+- Negative entry C[i,j] = -1: transition tⱼ consumes token from place pᵢ
+- Zero entry C[i,j] = 0: transition tⱼ does not affect place pᵢ
+
+ENABLING CONDITION:
+A transition t ∈ T is enabled at marking M if and only if:
+  ∀p ∈ •t : M(p) ≥ W(p,t)
+
+Where •t denotes the preset of t (input places).
+
+For transition t₁ (Move_1_to_2):
+  •t₁ = {p₅, p₂}
+  t₁ enabled ⟺ M(p₅) ≥ 1 AND M(p₂) ≥ 1
+
+For transition t₂ (Move_2_to_3):
+  •t₂ = {p₆, p₃}
+  t₂ enabled ⟺ M(p₆) ≥ 1 AND M(p₃) ≥ 1
+
+For transition t₃ (Move_3_to_4):
+  •t₃ = {p₇, p₄}
+  t₃ enabled ⟺ M(p₇) ≥ 1 AND M(p₄) ≥ 1
+
+For transition t₄ (Move_4_to_1):
+  •t₄ = {p₈, p₁}
+  t₄ enabled ⟺ M(p₈) ≥ 1 AND M(p₁) ≥ 1
+
+FIRING RULE:
+When an enabled transition t fires, the new marking M' is:
+  M' = M + C·σ
+
+Where σ is the firing vector (σ[i] = 1 if tᵢ fires, 0 otherwise)
+
+Example: From M₀' = [0,1,0,1,1,0,1,0]ᵀ, fire t₁:
+  σ = [1,0,0,0]ᵀ
+  M₁ = M₀' + C·σ = [0,1,0,1,1,0,1,0]ᵀ + [1,-1,0,0,-1,1,0,0]ᵀ
+     = [1,0,0,1,0,1,1,0]ᵀ
+
+STATE EQUATION:
+For any reachable marking M from M₀ via firing sequence σ:
+  M = M₀ + C·σ
+
+Where σ = [σ₁, σ₂, σ₃, σ₄]ᵀ counts how many times each transition fired.
+
+INVARIANTS:
+
+P-invariants (Place invariants):
+  I₁ = [1, 1, 1, 1, 0, 0, 0, 0]ᵀ   (track availability conservation)
+  I₂ = [0, 0, 0, 0, 1, 1, 1, 1]ᵀ   (train count conservation)
+
+Verification:
+  Cᵀ·I₁ = 0 ⟹ I₁ᵀ·M = I₁ᵀ·M₀ = 4 (always 4 track tokens total)
+  Cᵀ·I₂ = 0 ⟹ I₂ᵀ·M = I₂ᵀ·M₀ = 2 (always 2 train tokens total)
+
+These invariants prove:
+1. Track tokens are conserved (total = 4 always)
+2. Train tokens are conserved (total = 2 always)
+
+T-invariants (Transition invariants):
+  Y = [1, 1, 1, 1]ᵀ   (complete cycle)
+
+Verification:
+  C·Y = 0 ⟹ Firing sequence σ = Y returns to initial marking
+
+This means: firing t₁, t₂, t₃, t₄ in sequence returns the system to
+its original state (one complete circle).
+
+REACHABILITY SET R(M₀'):
+Starting from M₀' = [0,1,0,1,1,0,1,0]ᵀ, the reachability set includes:
+  - All markings where exactly 2 trains occupy different tracks
+  - All markings where sum of tracks available = 4
+  - All markings where sum of train positions = 2
+
+BOUNDEDNESS:
+  ∀p ∈ P, ∀M ∈ R(M₀) : M(p) ≤ bound(p)
+
+  Where:
+    bound(p₁) = bound(p₂) = bound(p₃) = bound(p₄) = 1  (safe net)
+    bound(p₅) = bound(p₆) = bound(p₇) = bound(p₈) = 2  (bounded)
+
+LIVENESS:
+The net is live (L4-live): every transition can fire infinitely often
+from any reachable marking.
+
+Proof: Due to the cyclic structure and having fewer trains (2) than
+tracks (4), at least one transition is always enabled, and the cycle
+property ensures all transitions eventually fire.
+
+=======================================================================
+2. INITIAL MARKING
+=======================================================================
+
+Option A: Both trains start at Track 1
+Track1 = 0 (occupied)
+Track2 = 1 (available)
+Track3 = 1 (available)
+Track4 = 1 (available)
+
+Train_at_1 = 2 (both trains here)
+Train_at_2 = 0
+Train_at_3 = 0
+Train_at_4 = 0
+
+Option B: Trains distributed (more realistic)
+Track1 = 0 (occupied)
+Track2 = 1 (available)
+Track3 = 0 (occupied)
+Track4 = 1 (available)
+
+Train_at_1 = 1 (one train)
+Train_at_2 = 0
+Train_at_3 = 1 (one train)
+Train_at_4 = 0
+
+=======================================================================
+3. FIVE FIRING SEQUENCES
+=======================================================================
+
+NOTATION:
+- M₀ →[t] M₁ means: "marking M₀ enables transition t, which fires to
+  produce marking M₁"
+- Firing sequence: M₀ →[t₁] M₁ →[t₂] M₂ →[t₃] ... →[tₙ] Mₙ
+- Shorthand: M₀ →[σ] Mₙ where σ = t₁t₂t₃...tₙ
+
+Starting from Option B (distributed): M₀' = [0,1,0,1,1,0,1,0]ᵀ
+
+Sequence 1: Both trains move forward once
+Initial:  Train_at_1=1, Train_at_3=1
+          Track2=1, Track4=1
+
+Mathematical notation:
+  M₀' = [0,1,0,1,1,0,1,0]ᵀ
+  M₀' →[t₁] M₁ →[t₃] M₂
+
+Step 1: Move_1_to_2 (fire t₁)
+        M₁ = M₀' + C·[1,0,0,0]ᵀ = [0,1,0,1,1,0,1,0]ᵀ + [1,-1,0,0,-1,1,0,0]ᵀ
+        M₁ = [1,0,0,1,0,1,1,0]ᵀ
+        → Train_at_1=0, Train_at_2=1, Train_at_3=1
+        → Track1=1, Track2=0, Track3=0, Track4=1
+
+Step 2: Move_3_to_4 (fire t₃)
+        M₂ = M₁ + C·[0,0,1,0]ᵀ = [1,0,0,1,0,1,1,0]ᵀ + [0,0,1,0,0,0,-1,1]ᵀ
+        M₂ = [1,0,1,1,0,1,0,1]ᵀ
+        → Train_at_2=1, Train_at_4=1
+        → Track1=1, Track2=0, Track3=1, Track4=1
+
+Sequence 2: One train completes partial circle
+Initial:  Train_at_1=1, Train_at_3=1
+
+Step 1: Move_1_to_2 → Train_at_1=0, Train_at_2=1, Train_at_3=1
+Step 2: Move_2_to_3 → NOT ENABLED (Track3 occupied!)
+Step 2: Move_3_to_4 → Train_at_2=1, Train_at_4=1
+Step 3: Move_2_to_3 → Train_at_3=1, Train_at_4=1
+Step 4: Move_4_to_1 → Train_at_1=1, Train_at_3=1 (back to start!)
+
+Sequence 3: Trains in lockstep (Complete cycle - demonstrates T-invariant)
+Initial:  Train_at_1=1, Train_at_3=1
+
+Mathematical notation:
+  M₀' →[t₁] M₁ →[t₃] M₂ →[t₂] M₃ →[t₄] M₄ = M₀'
+  Firing vector: σ = [1,1,1,1]ᵀ (each transition fires once)
+
+  Verification using state equation:
+  M₄ = M₀' + C·σ = M₀' + C·[1,1,1,1]ᵀ
+
+  Since Y = [1,1,1,1]ᵀ is a T-invariant: C·Y = 0
+  Therefore: M₄ = M₀' + 0 = M₀' ✓
+
+Firing sequence:
+  Move_1_to_2, Move_3_to_4, Move_2_to_3, Move_4_to_1
+  → Returns to initial state (trains make complete circle together)
+
+Sequence 4: One train races ahead
+Initial:  Train_at_1=1, Train_at_3=1
+
+Move_1_to_2, Move_2_to_3 (blocked!), Move_3_to_4,
+Move_4_to_1 (blocked!), Move_2_to_3 (now enabled), ...
+
+Sequence 5: Alternating movements
+Move_3_to_4, Move_1_to_2, Move_4_to_1, Move_2_to_3
+
+=======================================================================
+4. DEADLOCK ANALYSIS
+=======================================================================
+
+Question: Can deadlock occur with 2 trains on 4 tracks?
+
+Answer: NO, deadlock CANNOT occur with only 2 trains on 4 tracks.
+
+REASONING:
+
+1. Maximum occupancy: At most 2 tracks are occupied (by 2 trains)
+2. Minimum free tracks: At least 2 tracks are always free
+3. Movement guarantee: Each train needs 1 free track ahead to move
+4. Conclusion: Since there are always 2 free tracks, at least one train
+   can always move forward
+
+FORMAL PROOF:
+
+Let M be any reachable marking from M₀. Define:
+  - n = 4 (number of tracks)
+  - k = 2 (number of trains)
+  - Occupied = {i | M(p₅₊ᵢ) > 0} (set of occupied track positions)
+  - Free = {i | M(pᵢ) > 0} (set of available tracks)
+
+Claim: ∀M ∈ R(M₀), ∃t ∈ T such that t is enabled at M
+
+Proof by contradiction:
+  1. Assume deadlock: no transition is enabled at marking M
+  2. For transition tᵢ to be disabled: either no train at track i OR
+     track (i+1) mod 4 is occupied
+  3. Let trains be at positions i and j where i ≠ j
+  4. |Occupied| = k = 2 (by P-invariant I₂)
+  5. |Free| = n - k = 4 - 2 = 2 (by P-invariant I₁)
+  6. Next positions needed: {(i+1) mod 4, (j+1) mod 4}
+  7. For deadlock, both must be occupied: (i+1) mod 4 ∈ Occupied AND
+     (j+1) mod 4 ∈ Occupied
+  8. But |Occupied| = 2 and contains {i, j}
+  9. Since i ≠ j, we need (i+1) mod 4 ∈ {i, j} AND (j+1) mod 4 ∈ {i, j}
+  10. This requires circular dependency with only 2 elements, impossible!
+  11. Therefore, at least one next position is free
+  12. Contradiction! At least one transition must be enabled.
+
+Conclusion: Deadlock is IMPOSSIBLE with k < n trains on n tracks.
+           Specifically: NO deadlock with 2 trains on 4 tracks.
+
+WHEN WOULD DEADLOCK OCCUR?
+
+If we had 4 trains on 4 tracks, then deadlock IS possible:
+
+Track 1: Train A (wants Track 2)
+Track 2: Train B (wants Track 3)
+Track 3: Train C (wants Track 4)
+Track 4: Train D (wants Track 1)
+→ Circular wait = DEADLOCK!
+
+But with only 2 trains, this circular wait cannot form.
+
+=======================================================================
+PROPERTIES ANALYSIS
+=======================================================================
+
+1. Boundedness
+✓ System is bounded
+- Each track place: max 1 token (safe)
+- Each train position: max 2 tokens (bounded by number of trains)
+
+2. Conservation
+✓ Train tokens are conserved
+- Total trains = 2 (constant)
+- Sum of all train position places always = 2
+
+3. Liveness
+✓ System is live (no deadlock with 2 trains)
+- At least one transition is always enabled
+- All transitions can eventually fire
+
+4. Reachability
+✓ All valid states are reachable
+- Any configuration of 2 trains on 4 tracks (with no collisions) is reachable
+- System can return to initial state (cyclic)
+
+=======================================================================
+KEY TAKEAWAYS
+=======================================================================
+
+1. Modeling Strategy: Use separate places for track availability and
+   train positions
+2. Anonymous Tokens: We don't need to distinguish between trains A and B
+3. Resource Constraints: Track availability prevents collisions
+4. Deadlock Freedom: System remains live with 2 trains on 4+ tracks
+5. Conservation: Token count remains constant (2 trains)
+
+=======================================================================
+GRADING RUBRIC
+=======================================================================
+
+Criterion                Points    Notes
+------------------------------------------------------------------
+Correct Places           20%       All 8 places identified
+Correct Transitions      20%       All 4 transitions with proper arcs
+Initial Marking          15%       Valid initial state shown
+Firing Sequences         25%       5 valid sequences demonstrated
+Deadlock Analysis        20%       Correct reasoning about impossibility
+------------------------------------------------------------------
+TOTAL                    100%
+
+=======================================================================
+EXTENSIONS (Advanced)
+=======================================================================
+
+If you want to make this more challenging:
+
+1. Add 3rd train - Does deadlock become possible?
+2. Add express lanes - Some trains can skip tracks
+3. Add timing - Transitions have delays
+4. Add priorities - Express trains have priority
+5. Add maintenance - Tracks can become unavailable

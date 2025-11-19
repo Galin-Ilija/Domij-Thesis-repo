@@ -1,0 +1,22 @@
+TRAIN SYSTEM PETRI NET - ASSIGNMENT
+
+Exercise 1: Train System (Simple)
+Difficulty: ⭐⭐☆☆☆
+Time: 30-45 minutes
+Source: Wil van der Aalst's Classical Petri Nets course (TU Eindhoven)
+
+=======================================================================
+
+PROBLEM STATEMENT
+
+Consider a circular railroad system with:
+- 4 one-way tracks (1, 2, 3, 4) arranged in a circle
+- 2 trains (A, B)
+- Constraint: No two trains on the same track simultaneously
+- Note: We don't care about train identities (anonymous)
+
+TASKS:
+1. Model this as a Petri net
+2. Show the initial marking
+3. Demonstrate 5 firing sequences
+4. Can deadlock occur?
